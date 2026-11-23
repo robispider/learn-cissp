@@ -629,6 +629,115 @@
     ]
   },
   {
+    "id": "cissp-mem-d4-s4.1-c010",
+    "version": 1,
+    "domainId": "dom-4",
+    "subdomainId": "4.1",
+    "subdomainName": "Secure Design Principles in Network Architecture",
+    "topicId": "4.1.3",
+    "topicName": "Wireless Security (WPA2/WPA3, 802.1X/EAP), Cellular (4G/5G)",
+    "cardType": "reference_fact",
+    "examPriority": "must_know",
+    "intrinsicDifficulty": 6,
+    "cognitiveLevel": "apply",
+    "perspective": "technical_architect",
+    "relatedTrapTypes": [
+      "confuses_similar_terms",
+      "solves_wrong_problem"
+    ],
+    "relatedQuestionIds": [],
+    "keyTerms": [
+      "802.1X",
+      "802.1Q",
+      "802.1AE",
+      "MACsec",
+      "802.1D",
+      "802.1w",
+      "STP",
+      "802.1AB",
+      "LLDP",
+      "802.1p"
+    ],
+    "tags": [
+      "ieee-802.1",
+      "layer-2",
+      "nac",
+      "visual"
+    ],
+    "title": "High-Yield 802.1 Standards for the CISSP Exam",
+    "prompt": "Match the six high-yield IEEE 802.1 Layer 2 standards (1X, 1Q, 1AE, 1D/1w, 1AB, 1p) to their security roles and exam watch-outs.",
+    "answerSummary": "All IEEE 802.1 standards operate at Layer 2 (Data Link): 802.1X locks switch/Wi-Fi ports via EAP + RADIUS (PNAC); 802.1Q stamps 4-byte VLAN tags across trunks; 802.1AE (MACsec) encrypts Ethernet frames hop-by-hop with AES-GCM; 802.1D/1w (STP/RSTP) blocks redundant switch loops to stop broadcast storms; 802.1AB (LLDP) advertises neighbor device details (disable on untrusted edge ports); 802.1p sets 3-bit CoS priority (0–7) inside the 802.1Q header.",
+    "mnemonic": "X = eXclude (port lock), Q = Quarantine tag (VLAN), AE = Authenticated Encryption (MACsec), D = Don't loop (STP, w = rapid), AB = About neighbors (LLDP), p = Priority lane (QoS).",
+    "examTrapWarning": "Don't confuse Layer 2 MACsec (802.1AE) with Layer 3 IPsec, or 802.1 LAN control standards with 802.11 Wi-Fi (802.11i = WPA2). Harden switch edge ports with 802.1X + BPDU Guard, disable LLDP/DTP, and move off Native VLAN 1.",
+    "matrixData": {
+      "headers": [
+        "Standard",
+        "Letter Hook",
+        "Layer 2 Role",
+        "CISSP Security Watch-Out"
+      ],
+      "rows": [
+        [
+          "802.1X",
+          "X = eXclude",
+          "Port-based NAC (Supplicant → Switch/AP → RADIUS)",
+          "Switch/AP is Authenticator, not Auth Server; EAP-TLS is strongest"
+        ],
+        [
+          "802.1Q",
+          "Q = Quarantine tag",
+          "4-byte VLAN ID tag over switch trunks",
+          "Guard against VLAN hopping (disable DTP, change Native VLAN 1)"
+        ],
+        [
+          "802.1AE",
+          "AE = Auth Encrypt",
+          "MACsec: hop-by-hop L2 AES-GCM wire encryption",
+          "Layer 2 hop-by-hop LAN security (vs. Layer 3 IPsec end-to-end)"
+        ],
+        [
+          "802.1D / 1w",
+          "D = Don't loop",
+          "STP / Rapid RSTP prevents L2 broadcast storms",
+          "Defend against fake Root Bridge BPDUs with BPDU Guard & Root Guard"
+        ],
+        [
+          "802.1AB",
+          "AB = About neighbors",
+          "LLDP vendor-neutral neighbor discovery (vs. CDP)",
+          "Recon leak — disable LLDP on untrusted user-facing edge ports"
+        ],
+        [
+          "802.1p",
+          "p = Priority lane",
+          "Class of Service (8 priority levels, 0–7) for VoIP/QoS",
+          "Rides as 3-bit PCP inside the 802.1Q VLAN tag (no separate header)"
+        ]
+      ]
+    },
+    "references": [
+      {
+        "source": "IEEE 802.1 Working Group",
+        "section": "802.1X, 802.1Q, 802.1AE, 802.1D/w, 802.1AB, 802.1p"
+      },
+      {
+        "source": "ISC2 CISSP Official Study Guide (9th Edition)",
+        "section": "Ch. 11: Secure Network Architecture and Components"
+      }
+    ],
+    "presentation": {
+      "modality": "animated",
+      "plugin": {
+        "id": "ieee-802-1",
+        "props": {
+          "rounds": 8
+        }
+      },
+      "hook": "Every IEEE 802.1 standard lives at Layer 2 — lock each letter to its job: X (eXclude), Q (Quarantine tag), AE (Auth Encrypt), D (Don't loop), AB (About neighbors), p (Priority lane).",
+      "elaborate": "Why is MACsec (802.1AE) needed even when you already use TLS or IPsec, and why should LLDP (802.1AB) be turned off on lobby Ethernet jacks?"
+    }
+  },
+  {
     "id": "cissp-mem-d4-s4.2-c001",
     "version": 1,
     "domainId": "dom-4",

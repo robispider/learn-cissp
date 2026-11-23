@@ -612,6 +612,97 @@
     ]
   },
   {
+    "id": "cissp-mem-d2-s2.5-c003",
+    "version": 1,
+    "domainId": "dom-2",
+    "subdomainId": "2.5",
+    "subdomainName": "Data Security Controls & States of Data",
+    "topicId": "2.5.2",
+    "topicName": "DLP (Network vs. Endpoint) & CASB",
+    "cardType": "concept_contrast",
+    "examPriority": "must_know",
+    "intrinsicDifficulty": 5,
+    "cognitiveLevel": "apply",
+    "perspective": "technical_architect",
+    "relatedTrapTypes": [
+      "confuses_similar_terms",
+      "solves_wrong_problem"
+    ],
+    "relatedQuestionIds": [],
+    "keyTerms": [
+      "Endpoint DLP",
+      "Network DLP",
+      "TLS inspection",
+      "CASB",
+      "Shadow IT",
+      "BYOD",
+      "Exact Data Matching"
+    ],
+    "tags": [
+      "dlp",
+      "casb",
+      "visual"
+    ],
+    "title": "Network DLP vs. endpoint DLP vs. CASB (visual)",
+    "prompt": "Picture where each security guard stands — on the device, at the office egress gate, or at the cloud lobby — and choose the control that stops each real-world data leak.",
+    "answerSummary": "Think of three guards at three doors. Endpoint DLP sits ON the laptop (stops USB, printing, clipboard, and off-network leaks, but misses unmanaged BYOD). Network DLP stands at the office egress gate (scans SMTP/HTTP/FTP without agents, but is blind to USB, off-network laptops, and encrypted HTTPS unless paired with TLS inspection). CASB stands at the cloud lobby (discovers Shadow IT and enforces SaaS policies via API or inline proxy — even for unmanaged BYOD devices).",
+    "mnemonic": "Device = Endpoint DLP (Bodyguard on laptop) · Gate = Network DLP (Customs at office exit + TLS X-ray) · Cloud = CASB (Bouncer at SaaS lobby).",
+    "examTrapWarning": "Three classic exam traps: (1) Network DLP CANNOT see USB sticks or off-network coffee-shop laptops; (2) Network DLP is BLIND to HTTPS uploads unless TLS inspection is enabled; (3) Only a CASB discovers Shadow IT and blocks public sharing from unmanaged personal BYOD devices.",
+    "contrastData": {
+      "ruleOfThumb": "Ask one question: which door is the file walking out of — Device, Office Gate, or Cloud?",
+      "columns": [
+        {
+          "label": "Endpoint DLP",
+          "badge": "Bodyguard on device",
+          "points": [
+            "Agent on laptops/servers (data in use & local rest)",
+            "Stops USB, printing, clipboard, screenshots — even off-network",
+            "Blind spot: unmanaged personal BYOD devices"
+          ]
+        },
+        {
+          "label": "Network DLP",
+          "badge": "Customs at office gate",
+          "points": [
+            "Inspects egress SMTP, HTTP, FTP with no endpoint agent",
+            "Needs TLS inspection to look inside encrypted HTTPS",
+            "Blind spot: USB ports and off-network devices"
+          ]
+        },
+        {
+          "label": "CASB",
+          "badge": "Bouncer at cloud lobby",
+          "points": [
+            "4 pillars: Visibility (Shadow IT), Cloud DLP, Threat Protection, Compliance",
+            "API mode (data at rest in SaaS) + Inline proxy (real-time BYOD blocks)",
+            "Blind spot: local USB / printing on a laptop"
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "source": "ISC2 CISSP Official Study Guide (9th Edition)",
+        "section": "Ch. 5: Protecting Security of Assets"
+      },
+      {
+        "source": "ISC2 CISSP Official Study Guide (9th Edition)",
+        "section": "Ch. 11: Secure Network Architecture and Securing Network Components"
+      }
+    ],
+    "presentation": {
+      "modality": "animated",
+      "plugin": {
+        "id": "dlp-casb-map",
+        "props": {
+          "rounds": 8
+        }
+      },
+      "hook": "Stop memorizing bullet lists — picture three security guards standing at three different doors: on the laptop, at the office gate, and at the cloud lobby.",
+      "elaborate": "Why does an encrypted HTTPS upload from an unmanaged office workstation slip right past plain Network DLP, and why can't Endpoint DLP stop a personal phone from sharing a SaaS folder publicly?"
+    }
+  },
+  {
     "id": "cissp-mem-d2-s2.6-c001",
     "version": 1,
     "domainId": "dom-2",

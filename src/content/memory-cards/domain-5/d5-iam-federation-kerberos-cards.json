@@ -200,11 +200,17 @@
     ],
     "title": "Biometric errors: FRR, FAR and CER",
     "prompt": "Define FRR and FAR with their error types, and explain CER.",
-    "answerSummary": "FRR (Type I) rejects a legitimate user, a usability problem. FAR (Type II) accepts an impostor, a security problem. Raising sensitivity lowers FAR and raises FRR. The crossover error rate is where they are equal; a lower CER means a more accurate system.",
+    "answerSummary": "FRR (Type I) counts legitimate users wrongly rejected. FAR (Type II) counts impostors wrongly accepted. Requiring a closer match lowers FAR and raises FRR. At the crossover error rate (CER), both error rates are equal. A lower CER means fewer errors at that comparison point under the same test conditions.",
     "mnemonic": "Type I = I am rejected (insiders annoyed). Type II = Intruder In.",
-    "examTrapWarning": "Use CER to compare biometric products. FAR is the more dangerous error for high-security areas.",
+    "examTrapWarning": "CER compares systems at the equal-error point. A high-security deployment may choose a stricter threshold to reduce FAR.",
+    "presentation": {
+      "plugin": {
+        "id": "biometric-threshold"
+      },
+      "elaborate": "Why might a high-security site accept more false rejections to reduce false acceptances?"
+    },
     "contrastData": {
-      "ruleOfThumb": "Lower CER = better device; FAR is the dangerous one.",
+      "ruleOfThumb": "Lower CER means fewer errors at the equal-error point under the same test conditions.",
       "columns": [
         {
           "label": "FRR",
@@ -212,7 +218,7 @@
           "points": [
             "Valid user falsely rejected",
             "Usability / productivity cost",
-            "Rises when sensitivity is increased"
+            "Rises when a closer match is required"
           ]
         },
         {
@@ -221,7 +227,7 @@
           "points": [
             "Impostor falsely accepted",
             "Security breach",
-            "Falls when sensitivity is increased"
+            "Falls when a closer match is required"
           ]
         },
         {
@@ -230,7 +236,7 @@
           "points": [
             "Where FRR = FAR",
             "Used to compare devices",
-            "Lower is more accurate"
+            "Lower means fewer errors at the equal-error point"
           ]
         }
       ]
@@ -309,10 +315,16 @@
       "federation"
     ],
     "title": "SAML vs. OAuth 2.0 vs. OpenID Connect",
-    "prompt": "Contrast SAML 2.0, OAuth 2.0 and OIDC by purpose, token format and typical use.",
-    "answerSummary": "SAML 2.0: XML assertions for enterprise browser SSO between an IdP and SP (authentication + attributes). OAuth 2.0: delegated authorization via scoped access tokens; it is not an authentication protocol. OIDC: an identity layer on OAuth 2.0 that adds a JWT ID token for authentication; common in modern web and mobile apps.",
-    "mnemonic": null,
-    "examTrapWarning": "\"Let this app read my calendar without my password\" is OAuth (authorization). \"Sign in with Google\" that proves who you are is OIDC.",
+    "prompt": "Compare the three flows. What is each one for, and who receives its assertion or token?",
+    "answerSummary": "In SAML browser SSO, the browser delivers an XML assertion from the identity provider to the service provider. In OAuth 2.0, the client presents a scoped access token to a protected API for delegated access. OpenID Connect adds authentication to OAuth 2.0: the app validates a JWT ID token to establish who signed in, and the access token is for APIs.",
+    "mnemonic": "SAML: an XML assertion for the work portal. OAuth: an access key for the API. OIDC: an ID token for the app.",
+    "examTrapWarning": "The calendar API expects an access token with the right scope. The app establishing a sign-in session validates the OpenID Connect ID token.",
+    "presentation": {
+      "plugin": {
+        "id": "federation-flow"
+      },
+      "elaborate": "Why does the photo app validate the ID token, while the calendar API checks the access token?"
+    },
     "contrastData": {
       "ruleOfThumb": "SAML and OIDC authenticate; OAuth authorizes.",
       "columns": [
@@ -347,8 +359,16 @@
     },
     "references": [
       {
-        "source": "ISC2 CISSP Official Study Guide (9th Edition)",
-        "section": "Ch. 13: Managing Identity and Authentication"
+        "source": "OASIS SAML 2.0 Profiles",
+        "section": "§4.1 Web Browser SSO Profile"
+      },
+      {
+        "source": "IETF RFC 6749",
+        "section": "§4.1 Authorization Code Grant and §7 Accessing Protected Resources"
+      },
+      {
+        "source": "OpenID Connect Core 1.0",
+        "section": "§2 ID Token and §3.1 Authorization Code Flow"
       }
     ]
   },
@@ -385,7 +405,7 @@
     "prompt": "Order the steps of a Kerberos logon and service access.",
     "answerSummary": "Client authenticates to the Authentication Service and receives a TGT; client presents the TGT to the Ticket Granting Service to request a service ticket; TGS returns the service ticket; client presents it to the target service, which validates it and grants access.",
     "mnemonic": "AS gives the TGT; TGS gives the ST; the server grants access.",
-    "examTrapWarning": "The user's password is never sent across the network. The KDC (AS + TGS) is a single point of failure, and clocks must be in sync (default 5-minute skew).",
+    "examTrapWarning": "The user's password stays on the client. Kerberos authenticators rely on synchronized clocks, and a realm with only one KDC loses ticket issuance if it fails.",
     "sequenceData": {
       "directionLabel": "Logon → service access",
       "steps": [
@@ -397,7 +417,7 @@
         {
           "order": 2,
           "label": "AS returns TGT",
-          "detail": "AS returns a TGT plus session key, encrypted with a key derived from the user's password."
+          "detail": "The AS returns a TGT for the TGS and a session key for the client. In password-based authentication, the client decrypts its part of the reply with a key derived from its password."
         },
         {
           "order": 3,
@@ -407,7 +427,7 @@
         {
           "order": 4,
           "label": "TGS returns service ticket",
-          "detail": "TGS issues a service ticket encrypted with the target service's key."
+          "detail": "The TGS issues a service ticket for the target service and gives the client a session key for that service."
         },
         {
           "order": 5,
@@ -416,8 +436,8 @@
         },
         {
           "order": 6,
-          "label": "Service grants access",
-          "detail": "Server decrypts the ticket, validates the timestamp, and allows access."
+          "label": "Service validates the request",
+          "detail": "The service validates the ticket and authenticator, including the timestamp. It sends an AP-REP when the client requests mutual authentication."
         }
       ]
     },
@@ -431,7 +451,7 @@
       "plugin": {
         "id": "kerberos-flow"
       },
-      "hook": "Kerberos is a ticket office: one ticket (TGT) to get more tickets, so your password is used once and never sent over the wire.",
+      "hook": "Follow two tickets. The TGT gets you a service ticket. The service ticket goes to the application you want to use.",
       "elaborate": "Why does the client need a TGT at all — why not ask the AS for every service ticket directly?"
     }
   },

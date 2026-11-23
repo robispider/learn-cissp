@@ -1500,6 +1500,108 @@
     ]
   },
   {
+    "id": "cissp-mem-d3-s3.10-c004",
+    "version": 1,
+    "domainId": "dom-3",
+    "subdomainId": "3.10",
+    "subdomainName": "Physical Security & Environmental Controls",
+    "topicId": "3.10.2",
+    "topicName": "HVAC, Power (UPS, Generators), Fire Suppression",
+    "cardType": "reference_fact",
+    "examPriority": "must_know",
+    "intrinsicDifficulty": 4,
+    "cognitiveLevel": "apply",
+    "perspective": "technical_architect",
+    "relatedTrapTypes": [
+      "confuses_similar_terms",
+      "ignores_human_safety"
+    ],
+    "relatedQuestionIds": [],
+    "keyTerms": [
+      "Class A",
+      "Class B",
+      "Class C",
+      "Class D",
+      "Class K",
+      "Clean agent",
+      "FM-200",
+      "Novec 1230",
+      "Dry powder",
+      "Wet chemical"
+    ],
+    "tags": [
+      "fire",
+      "physical",
+      "visual"
+    ],
+    "title": "Fire classes and suppression agents (US) visual",
+    "prompt": "Identify each US fire class (A, B, C, D, K) by fuel and NFPA symbol, then pick the safe suppression agent.",
+    "answerSummary": "A (green triangle): common combustibles → water or foam (cooling). B (red square): flammable liquids/gases → CO2, foam, or dry chemical (smothering). C (blue circle): energized electrical → CO2 or clean agents like FM-200/Novec 1230 (non-conductive; never water). D (yellow star): combustible metals → dry powder. K (black hexagon): kitchen oils and fats → wet chemical (saponification).",
+    "mnemonic": "A = Ash (Green ▲), B = Boil (Red ■), C = Current (Blue ●), D = Dazzling metals (Yellow ★), K = Kitchen (Black ⬡).",
+    "examTrapWarning": "Never use water on Class B (spreads fuel), Class C (electrocution), Class D (explosive hydrogen), or Class K (grease fireball). Halon is banned from new production — use clean agents (FM-200, Novec 1230). Dry Powder is for Class D metals, not Dry Chemical, and CO2 poses an asphyxiation risk in occupied rooms.",
+    "matrixData": {
+      "headers": [
+        "Class",
+        "Fuel",
+        "Suppression",
+        "Mechanism / Hazard"
+      ],
+      "rows": [
+        [
+          "A (Green ▲)",
+          "Common combustibles: wood, paper, cloth",
+          "Water, foam, dry chemical (ABC)",
+          "Cooling (removes heat)"
+        ],
+        [
+          "B (Red ■)",
+          "Flammable liquids and gases",
+          "CO2, foam, dry chemical",
+          "Smothering (no water — spreads fuel)"
+        ],
+        [
+          "C (Blue ●)",
+          "Energized electrical equipment",
+          "Clean agents (FM-200, Novec 1230), CO2",
+          "Non-conductive (no water; Halon banned)"
+        ],
+        [
+          "D (Yellow ★)",
+          "Combustible metals (Mg, Ti, Na)",
+          "Dry powder (Class D)",
+          "Sealing crust (no water — H2 explosion)"
+        ],
+        [
+          "K (Black ⬡)",
+          "Kitchen cooking oils and fats",
+          "Wet chemical",
+          "Saponification foam (no water — boil-over)"
+        ]
+      ]
+    },
+    "references": [
+      {
+        "source": "ISC2 CISSP Official Study Guide (9th Edition)",
+        "section": "Ch. 10: Physical Security Requirements"
+      },
+      {
+        "source": "NFPA 10",
+        "section": "Standard for Portable Fire Extinguishers"
+      }
+    ],
+    "presentation": {
+      "modality": "animated",
+      "plugin": {
+        "id": "fire-classes",
+        "props": {
+          "rounds": 8
+        }
+      },
+      "hook": "Grabbing the wrong extinguisher can spread burning fuel, trigger a grease fireball, or electrocute the responder. Match each NFPA class to its fuel and safe agent.",
+      "elaborate": "Why is water dangerous on Class B, C, D and K fires — and why do data centers choose clean agents (FM-200 / Novec 1230) over CO2 or banned Halon?"
+    }
+  },
+  {
     "id": "cissp-mem-d3-s3.10-c002",
     "version": 1,
     "domainId": "dom-3",

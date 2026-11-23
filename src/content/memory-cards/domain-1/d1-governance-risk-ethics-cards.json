@@ -1131,6 +1131,12 @@
       "workedExample": "MTD = 12 hours and WRT = 4 hours, so RTO must be ≤ 8 hours. If backups run every 2 hours, RPO is at most 2 hours.",
       "decisionRule": "If RTO + WRT > MTD, upgrade the recovery strategy (for example cold to warm or hot site) or get documented executive risk acceptance."
     },
+    "presentation": {
+      "plugin": {
+        "id": "recovery-timing"
+      },
+      "elaborate": "What would happen to the allowable system recovery time if the business needed two more hours to catch up?"
+    },
     "references": [
       {
         "source": "NIST SP 800-34 Rev. 1",

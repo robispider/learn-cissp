@@ -1,0 +1,178 @@
+.federation-scene {
+  --flow-accent: #c4b5fd;
+  padding: clamp(0.75rem, 2.5vw, 1.375rem);
+  border: 1px solid #29364c;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--flow-accent) 15%, transparent), transparent 65%),
+    radial-gradient(circle, #40506a 0.7px, transparent 0.8px) 0 0 / 14px 14px,
+    #10192b;
+}
+
+.federation-actor {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  gap: 0.25rem;
+  padding-inline: 0.1rem;
+  text-align: center;
+}
+
+.federation-actor-icon {
+  display: grid;
+  width: clamp(2.25rem, 9vw, 3.625rem);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 0.25rem;
+  border: 1px solid #475569;
+  border-radius: 0.85rem;
+  color: #cbd5e1;
+  background: linear-gradient(150deg, #2f3c53, #141e30);
+}
+
+.federation-actor-icon svg {
+  width: 57%;
+  height: 57%;
+  stroke-width: 1.6;
+}
+
+.federation-actor[data-active='true'] .federation-actor-icon {
+  color: var(--flow-accent);
+  border-color: color-mix(in srgb, var(--flow-accent) 58%, #334155);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--flow-accent) 26%, #172337), #141e30);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--flow-accent) 20%, transparent);
+}
+
+.federation-actor-name {
+  color: #f8fafc;
+  font-size: clamp(0.6875rem, 2.6vw, 0.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.federation-actor-example {
+  color: #cbd5e1;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.federation-actor-direction {
+  min-height: 1.125rem;
+  color: var(--flow-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+}
+
+.federation-route {
+  position: relative;
+  height: 2.5rem;
+  color: var(--flow-accent);
+}
+
+.federation-line,
+.federation-arrow,
+.federation-packet {
+  position: absolute;
+  top: 50%;
+}
+
+.federation-line {
+  left: var(--flow-left);
+  width: var(--flow-width);
+  border-top: 1px dashed currentColor;
+}
+
+.federation-line::before {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.875rem;
+  border-inline: 1px solid currentColor;
+  content: '';
+  opacity: 0.4;
+}
+
+.federation-arrow {
+  left: var(--flow-end);
+  width: 1.125rem;
+  height: 1.125rem;
+  transform: translate(-50%, -50%);
+}
+
+.federation-packet {
+  left: var(--flow-stop);
+  display: inline-flex;
+  transform: translate(-50%, -50%);
+}
+
+.federation-route[data-animate='true'] .federation-packet {
+  animation: federation-handoff 800ms cubic-bezier(0.2, 0.65, 0.32, 1) both;
+}
+
+.federation-route[data-paused='true'] .federation-packet {
+  animation-play-state: paused;
+}
+
+.federation-packet span {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: #172337;
+  box-shadow: 0 2px 10px #0c1427;
+}
+
+.federation-packet span + span {
+  margin-left: -0.2rem;
+}
+
+.federation-packet svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.federation-caption {
+  padding: 0.75rem;
+  border: 1px solid #344259;
+  border-radius: 0.75rem;
+  background: #0e1728;
+}
+
+.federation-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.federation-message svg {
+  flex-shrink: 0;
+}
+
+.federation-control:focus-visible {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+@keyframes federation-handoff {
+  from { left: var(--flow-start); }
+  to { left: var(--flow-stop); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .federation-route[data-animate='true'] .federation-packet {
+    animation: none;
+  }
+}

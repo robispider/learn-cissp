@@ -495,6 +495,7 @@
     ],
     "relatedQuestionIds": [],
     "keyTerms": [
+      "Cross-site scripting (XSS)",
       "Stored XSS",
       "Reflected XSS",
       "DOM-based XSS"
@@ -504,46 +505,56 @@
       "xss"
     ],
     "title": "Stored vs. reflected vs. DOM-based XSS",
-    "prompt": "Contrast the three kinds of cross-site scripting.",
-    "answerSummary": "Stored (persistent): the script is saved on the server (for example in a comment) and served to every viewer. Reflected: the script arrives in a request (often a crafted link) and is echoed back immediately. DOM-based: client-side JavaScript writes untrusted data into the page without the server ever reflecting it.",
-    "mnemonic": null,
-    "examTrapWarning": "Stored XSS affects every visitor without them clicking a special link, so it usually has the widest impact.",
+    "prompt": "Follow the untrusted data in each example. When does it reach the browser, and what makes the page treat it as code?",
+    "answerSummary": "Stored XSS uses data saved and retrieved later, such as a forum comment. Reflected XSS echoes data from a request in the immediate response. DOM-based XSS occurs when browser JavaScript uses untrusted data in an unsafe DOM update. Stored and reflected describe how the data reaches the page. DOM-based describes where the unsafe operation happens, so the labels can overlap.",
+    "mnemonic": "Stored is saved for later. Reflected comes straight back. DOM-based happens when page code updates the DOM.",
+    "examTrapWarning": "All three can execute code in the browser. For DOM-based XSS, look for the unsafe browser-side update itself. Its data can come from the server, too.",
+    "presentation": {
+      "plugin": {
+        "id": "xss-flow"
+      },
+      "elaborate": "If a page script unsafely renders a comment retrieved from storage, why can both stored and DOM-based describe the same issue?"
+    },
     "contrastData": {
-      "ruleOfThumb": "Where the payload lives: server (stored), request (reflected), browser code (DOM).",
+      "ruleOfThumb": "Trace when the data is delivered and where it is handled unsafely.",
       "columns": [
         {
           "label": "Stored",
           "badge": "Persistent",
           "points": [
-            "Saved in server data",
-            "Hits every viewer",
-            "Widest impact"
+            "Untrusted data persists beyond the original request",
+            "A later visit renders the affected content",
+            "Example: a saved comment on a forum thread"
           ]
         },
         {
           "label": "Reflected",
           "badge": "Non-persistent",
           "points": [
-            "Payload in URL or form input",
-            "Victim must follow a crafted link",
-            "Echoed back in the response"
+            "Untrusted data arrives in the current request",
+            "The site echoes it in the immediate response",
+            "Example: a search term in a results heading"
           ]
         },
         {
           "label": "DOM-based",
           "badge": "Client-side",
           "points": [
-            "Unsafe JavaScript sinks (innerHTML)",
-            "Server may never see payload",
-            "Fix in front-end code"
+            "Client-side JavaScript updates the DOM unsafely",
+            "The data can originate in the browser or arrive from the server",
+            "For plain text, use a text-only API such as textContent"
           ]
         }
       ]
     },
     "references": [
       {
-        "source": "OWASP Top 10 (2021) and OWASP Cheat Sheet Series",
-        "section": "Prevention guidance"
+        "source": "OWASP Types of XSS",
+        "section": "Stored, Reflected, and DOM-based overlap"
+      },
+      {
+        "source": "OWASP Cross Site Scripting Prevention Cheat Sheet",
+        "section": "Output Encoding and Safe Sinks"
       }
     ]
   },
@@ -778,5 +789,253 @@
         "section": "Ch. 21: Malicious Code and Application Attacks"
       }
     ]
+  },
+  {
+    "id": "cissp-mem-d8-s8.5-c007",
+    "version": 1,
+    "domainId": "dom-8",
+    "subdomainId": "8.5",
+    "subdomainName": "Define and Apply Secure Coding Guidelines and Standards",
+    "topicId": "8.5.1",
+    "topicName": "OWASP Top 10 (Injection, Broken Access Control, SSRF, XSS, CSRF)",
+    "cardType": "reference_fact",
+    "examPriority": "must_know",
+    "intrinsicDifficulty": 6,
+    "cognitiveLevel": "apply",
+    "perspective": "technical_architect",
+    "relatedTrapTypes": [
+      "solves_wrong_problem",
+      "incomplete_partial_answer"
+    ],
+    "relatedQuestionIds": [],
+    "keyTerms": [
+      "XSS",
+      "Context-aware output encoding",
+      "Content Security Policy",
+      "CSP",
+      "HttpOnly",
+      "Stored XSS",
+      "Reflected XSS",
+      "DOM-based XSS"
+    ],
+    "tags": [
+      "owasp",
+      "xss",
+      "visual"
+    ],
+    "title": "Cross-site scripting (XSS) — Visual Attack & Defense",
+    "prompt": "Visualize how attacker JavaScript executes inside a victim’s browser (Stored, Reflected, DOM XSS) and how Context-Aware Output Encoding and Content Security Policy (CSP) stop it.",
+    "answerSummary": "XSS hijacks a victim’s trust in a web site by injecting JavaScript that runs inside the victim’s browser. Primary defense: context-aware output encoding (HTML, attribute, JS, URL) so browsers render special characters as harmless text, backed by Content Security Policy (CSP) to block unauthorized scripts and HttpOnly cookies to hinder cookie theft.",
+    "mnemonic": "XSS = eXecute Script in victim’s browser → Encode Output + CSP Shield.",
+    "examTrapWarning": "Never choose simple input blacklisting (like stripping '<script>') as the primary XSS fix — attackers bypass it with <img onerror=...> or alternate encodings. HttpOnly protects cookies from document.cookie but does NOT fix XSS itself.",
+    "matrixData": {
+      "headers": [
+        "Defense / Concept",
+        "Role Against XSS"
+      ],
+      "rows": [
+        [
+          "Context-aware output encoding",
+          "Primary fix: converts < > \" ' for HTML/attr/JS/URL context so code becomes plain text"
+        ],
+        [
+          "Content Security Policy (CSP)",
+          "Defense-in-depth header (script-src 'self') telling the browser to block inline/untrusted JS"
+        ],
+        [
+          "HttpOnly cookie flag",
+          "Prevents injected JS from reading session cookies via document.cookie"
+        ],
+        [
+          "Stored / Reflected / DOM XSS",
+          "Saved in DB (widest impact) vs. echoed from crafted URL vs. unsafe client JS sink (innerHTML)"
+        ]
+      ]
+    },
+    "references": [
+      {
+        "source": "OWASP Cheat Sheet Series",
+        "section": "Cross Site Scripting Prevention Cheat Sheet"
+      },
+      {
+        "source": "ISC2 CISSP Official Study Guide (9th Edition)",
+        "section": "Ch. 21: Malicious Code and Application Attacks"
+      }
+    ],
+    "presentation": {
+      "modality": "animated",
+      "plugin": {
+        "id": "xss-lab",
+        "props": {
+          "rounds": 6
+        }
+      },
+      "hook": "In XSS, the victim’s browser trusts the site and obediently runs injected JavaScript. Watch output encoding turn <script> into harmless text and CSP slam the door on rogue code.",
+      "elaborate": "Why is context-aware output encoding superior to input blacklisting for XSS, and why is HttpOnly alone not a complete XSS fix?"
+    }
+  },
+  {
+    "id": "cissp-mem-d8-s8.5-c008",
+    "version": 1,
+    "domainId": "dom-8",
+    "subdomainId": "8.5",
+    "subdomainName": "Define and Apply Secure Coding Guidelines and Standards",
+    "topicId": "8.5.1",
+    "topicName": "OWASP Top 10 (Injection, Broken Access Control, SSRF, XSS, CSRF)",
+    "cardType": "reference_fact",
+    "examPriority": "must_know",
+    "intrinsicDifficulty": 6,
+    "cognitiveLevel": "apply",
+    "perspective": "technical_architect",
+    "relatedTrapTypes": [
+      "confuses_similar_terms",
+      "solves_wrong_problem"
+    ],
+    "relatedQuestionIds": [],
+    "keyTerms": [
+      "CSRF",
+      "Anti-CSRF synchronizer token",
+      "SameSite cookie",
+      "Same-Origin Policy",
+      "Re-authentication"
+    ],
+    "tags": [
+      "owasp",
+      "csrf",
+      "visual"
+    ],
+    "title": "Cross-site request forgery (CSRF) — Visual Attack & Defense",
+    "prompt": "Visualize how a malicious site tricks an authenticated browser into sending forged requests with automatic cookies, and how Anti-CSRF synchronizer tokens and SameSite cookies stop it.",
+    "answerSummary": "CSRF exploits a web site’s trust in a user’s browser: an evil page silently triggers a state-changing request (e.g., bank transfer) and the browser automatically attaches the valid session cookie. Primary defenses: unpredictable per-session Anti-CSRF synchronizer tokens (evil sites cannot read them due to Same-Origin Policy) and SameSite cookies (Strict/Lax).",
+    "mnemonic": "CSRF = Cookie Sent Really Fast automatically → Stop with Synchronizer Token + SameSite Cookie.",
+    "examTrapWarning": "HTTPS and HttpOnly cookies do NOT prevent CSRF — the attacker never needs to read the cookie because the victim’s own browser sends it automatically over valid TLS.",
+    "matrixData": {
+      "headers": [
+        "Defense / Concept",
+        "Role Against CSRF"
+      ],
+      "rows": [
+        [
+          "Anti-CSRF synchronizer token",
+          "Primary fix: unpredictable server-checked token embedded in forms; unreadable cross-origin"
+        ],
+        [
+          "SameSite cookie (Strict / Lax)",
+          "Primary fix: tells the browser NOT to attach session cookies on cross-site POST requests"
+        ],
+        [
+          "Step-up re-authentication",
+          "Defense-in-depth: asks for password or MFA on high-risk actions (transfers, password change)"
+        ],
+        [
+          "Why HTTPS / HttpOnly fail",
+          "Browser still sends HttpOnly cookies automatically over valid HTTPS on forged cross-site forms"
+        ]
+      ]
+    },
+    "references": [
+      {
+        "source": "OWASP Cheat Sheet Series",
+        "section": "Cross-Site Request Forgery Prevention Cheat Sheet"
+      },
+      {
+        "source": "ISC2 CISSP Official Study Guide (9th Edition)",
+        "section": "Ch. 21: Malicious Code and Application Attacks"
+      }
+    ],
+    "presentation": {
+      "modality": "animated",
+      "plugin": {
+        "id": "csrf-lab",
+        "props": {
+          "rounds": 6
+        }
+      },
+      "hook": "In CSRF, the attacker never steals your cookie — they just make your own browser send a forged form while your cookie tags along automatically.",
+      "elaborate": "Why can evil.com submit a forged POST form to bank.com yet fail to supply bank.com’s Anti-CSRF synchronizer token?"
+    }
+  },
+  {
+    "id": "cissp-mem-d8-s8.5-c009",
+    "version": 1,
+    "domainId": "dom-8",
+    "subdomainId": "8.5",
+    "subdomainName": "Define and Apply Secure Coding Guidelines and Standards",
+    "topicId": "8.5.1",
+    "topicName": "OWASP Top 10 (Injection, Broken Access Control, SSRF, XSS, CSRF)",
+    "cardType": "reference_fact",
+    "examPriority": "must_know",
+    "intrinsicDifficulty": 6,
+    "cognitiveLevel": "apply",
+    "perspective": "technical_architect",
+    "relatedTrapTypes": [
+      "confuses_similar_terms",
+      "solves_wrong_problem"
+    ],
+    "relatedQuestionIds": [],
+    "keyTerms": [
+      "SSRF",
+      "Allow-list",
+      "169.254.169.254",
+      "IMDSv2",
+      "RFC 1918",
+      "Egress filtering"
+    ],
+    "tags": [
+      "owasp",
+      "ssrf",
+      "cloud",
+      "visual"
+    ],
+    "title": "Server-side request forgery (SSRF) — Visual Attack & Defense",
+    "prompt": "Visualize how an external attacker uses a web server to reach internal LAN services or Cloud Metadata (169.254.169.254), and how allow-listing, IP blocking, and IMDSv2 stop it.",
+    "answerSummary": "SSRF tricks a trusted web server into making outbound requests to internal services behind the firewall or cloud metadata endpoints (169.254.169.254) to steal IAM credentials. Primary defenses: strict allow-list of approved outbound destinations, blocking private/loopback/link-local metadata IPs, disabling HTTP redirects, enforcing IMDSv2, and segmenting egress.",
+    "mnemonic": "SSRF = Server Sends Rogue Fetch inside the firewall → Allow-List + Block 169.254.169.254 + IMDSv2.",
+    "examTrapWarning": "Deny-listing literal strings like '127.0.0.1' fails against IPv6 ([::1]), decimal IPs, HTTP 302 redirects, and DNS rebinding. Always allow-list resolved destinations, block internal ranges, and enforce IMDSv2 in the cloud.",
+    "matrixData": {
+      "headers": [
+        "Defense / Concept",
+        "Role Against SSRF"
+      ],
+      "rows": [
+        [
+          "Outbound destination allow-list",
+          "Primary fix: permit only explicitly approved domains/IPs and disable HTTP redirects"
+        ],
+        [
+          "Block internal & metadata IPs",
+          "Reject RFC 1918 (10.x, 172.16.x, 192.168.x), loopback (127.0.0.1), and 169.254.169.254"
+        ],
+        [
+          "Cloud IMDSv2",
+          "Requires a PUT session-token header to query metadata, blocking simple GET SSRF"
+        ],
+        [
+          "Network segmentation & egress rules",
+          "Prevents DMZ web servers from reaching internal management/admin subnets"
+        ]
+      ]
+    },
+    "references": [
+      {
+        "source": "OWASP Top 10 (2021)",
+        "section": "A10: Server-Side Request Forgery (SSRF)"
+      },
+      {
+        "source": "OWASP Cheat Sheet Series",
+        "section": "Server Side Request Forgery Prevention Cheat Sheet"
+      }
+    ],
+    "presentation": {
+      "modality": "animated",
+      "plugin": {
+        "id": "ssrf-lab",
+        "props": {
+          "rounds": 6
+        }
+      },
+      "hook": "Firewalls keep external attackers out — so SSRF turns your own web server into an insider accomplice that fetches Cloud IAM keys (169.254.169.254) for them.",
+      "elaborate": "How can you tell XSS, CSRF, and SSRF apart in 5 seconds on the CISSP exam — and why does IMDSv2 stop classic cloud metadata SSRF?"
+    }
   }
 ]

@@ -6,22 +6,23 @@
  * props (all optional):
  *   facts?: string[]   override the three "remember" chips under the diagram
  */
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Clock, KeyRound, ServerCrash } from 'lucide-react';
-import { shuffle, type PluginViewProps, type RecallGameProps } from '../types';
-import { choiceBtn, choiceDim, choiceIdle, choiceRight, choiceWrong, GameHeader, PlaybackBar, useStagger } from '../ui';
+import type { PluginViewProps, RecallGameProps } from '../types';
+import { PlaybackBar, usePrefersReducedMotion, useStagger } from '../ui';
+import { ChoiceQuiz, type ChoiceRound } from './choice-quiz';
 
 type Actor = 'C' | 'AS' | 'TGS' | 'S';
 const X: Record<Actor, number> = { C: 44, AS: 150, TGS: 236, S: 326 };
 const ACTOR_LABEL: Record<Actor, string> = { C: 'Client', AS: 'AS', TGS: 'TGS', S: 'Service' };
 
-const FLOW: { from: Actor; to: Actor; short: string; token: string }[] = [
-  { from: 'C', to: 'AS', short: 'User ID', token: '#94a3b8' },
-  { from: 'AS', to: 'C', short: 'TGT + session key', token: '#f59e0b' },
-  { from: 'C', to: 'TGS', short: 'TGT + authenticator', token: '#f59e0b' },
-  { from: 'TGS', to: 'C', short: 'Service ticket', token: '#10b981' },
-  { from: 'C', to: 'S', short: 'Service ticket + authenticator', token: '#10b981' },
-  { from: 'S', to: 'C', short: 'Access granted', token: '#0ea5e9' },
+const FLOW: { from: Actor; to: Actor; short: string; ticket?: 'TGT' | 'ST' }[] = [
+  { from: 'C', to: 'AS', short: 'Initial request' },
+  { from: 'AS', to: 'C', short: 'TGT + session key', ticket: 'TGT' },
+  { from: 'C', to: 'TGS', short: 'TGT + authenticator', ticket: 'TGT' },
+  { from: 'TGS', to: 'C', short: 'Service ticket + session key', ticket: 'ST' },
+  { from: 'C', to: 'S', short: 'Service ticket + authenticator', ticket: 'ST' },
+  { from: 'S', to: 'C', short: 'Optional mutual auth reply' },
 ];
 const ROW0 = 74;
 const ROW_H = 34;
@@ -70,10 +71,12 @@ function Diagram({ drawn, animateLast, highlight }: { drawn: number; animateLast
             <text x={(x1 + x2) / 2} y={y - 6} textAnchor="middle" className="fill-slate-700 text-[9.5px] font-semibold dark:fill-slate-200">
               {i + 1}. {m.short}
             </text>
-            {last && (
-              <rect width={14} height={9} rx={2} y={-4.5} x={-7} fill={m.token}>
-                <animateMotion dur="0.8s" fill="freeze" path={`M ${x1} ${y} L ${x2 - dir * 10} ${y}`} />
-              </rect>
+            {last && m.ticket && (
+              <g>
+                <animateMotion dur="0.8s" fill="freeze" path={`M ${x1} ${y} L ${x2 - dir * 19} ${y}`} />
+                <rect width={26} height={15} rx={m.ticket === 'TGT' ? 3 : 7.5} y={-7.5} x={-13} className={m.ticket === 'TGT' ? 'fill-amber-300' : 'fill-emerald-300'} />
+                <text textAnchor="middle" y={3} className="fill-slate-950 text-[8px] font-bold">{m.ticket}</text>
+              </g>
             )}
           </g>
         );
@@ -89,7 +92,7 @@ function Facts({ facts }: { facts: string[] }) {
       {facts.map((f, i) => {
         const Icon = icons[i % icons.length];
         return (
-          <div key={f} className="mem-fade-up flex items-start gap-2 rounded-xl border border-slate-200/80 bg-white p-2.5 text-[11px] leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+          <div key={f} className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-white p-2.5 text-[11px] leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
             <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" /> {f}
           </div>
         );
@@ -99,13 +102,23 @@ function Facts({ facts }: { facts: string[] }) {
 }
 
 const DEFAULT_FACTS = [
-  'The password never crosses the network — the AS reply is encrypted with a key derived from it.',
-  'Clocks must be in sync (default 5-minute skew) or authenticators are rejected.',
-  'The KDC (AS + TGS) is a single point of failure — and a prime target.',
+  'With password-based authentication, the client opens the encrypted part of the AS reply with a key derived from the password.',
+  'Servers reject authenticators outside the allowed clock skew (commonly 5 minutes).',
+  'The KDC runs the AS and TGS. A realm with only one KDC loses ticket issuance if it goes offline.',
 ];
+
+function TicketLegend() {
+  return (
+    <div className="flex flex-wrap justify-center gap-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+      <span><strong className="rounded bg-amber-300 px-1.5 py-0.5 text-slate-950">TGT</strong> Ticket-granting ticket</span>
+      <span><strong className="rounded-full bg-emerald-300 px-1.5 py-0.5 text-slate-950">ST</strong> Service ticket</span>
+    </div>
+  );
+}
 
 export function KerberosFlowView({ card, props, mode }: PluginViewProps) {
   const ctl = useStagger(FLOW.length, 2200, mode === 'learn');
+  const reduced = usePrefersReducedMotion();
   const steps = card.sequenceData?.steps ?? [];
   const facts = Array.isArray(props.facts) ? (props.facts as string[]) : DEFAULT_FACTS;
   const cur = Math.max(0, ctl.shown - 1);
@@ -113,74 +126,71 @@ export function KerberosFlowView({ card, props, mode }: PluginViewProps) {
     <div className="space-y-3">
       {mode === 'learn' && <PlaybackBar ctl={ctl} total={FLOW.length} label="Follow the tickets" />}
       <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-2 dark:border-slate-800 dark:bg-slate-950/40">
-        <Diagram key={ctl.shown} drawn={ctl.shown} animateLast={mode === 'learn'} highlight={mode === 'learn' && !ctl.done ? cur : undefined} />
+        <Diagram key={ctl.shown} drawn={ctl.shown} animateLast={mode === 'learn' && !reduced} highlight={mode === 'learn' && ctl.shown > 0 && !ctl.done ? cur : undefined} />
+        <TicketLegend />
+        <p className="mt-2 text-center text-xs text-slate-600 dark:text-slate-300">AS = Authentication Service · TGS = Ticket-Granting Service</p>
       </div>
       {mode === 'learn' && !ctl.done && steps[cur] && ctl.shown > 0 && (
         <p key={cur} className="mem-fade-up rounded-xl bg-slate-100 px-3 py-2 text-sm leading-relaxed text-slate-700 dark:bg-slate-900 dark:text-slate-200">
           <strong>{steps[cur].label}.</strong> {steps[cur].detail}
         </p>
       )}
-      {(ctl.done || mode === 'review') && <Facts facts={facts} />}
+      {ctl.done && (
+        <>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
+            {steps.map(({ order, label, detail }) => <li key={order}><strong>{label}.</strong> {detail}</li>)}
+          </ol>
+          <Facts facts={facts} />
+        </>
+      )}
     </div>
   );
 }
 
 export function KerberosFlowRecall({ card, onComplete }: RecallGameProps) {
-  const labels = useMemo(() => {
-    const s = card.sequenceData?.steps;
-    return s && s.length === FLOW.length ? s.map((x) => x.label) : FLOW.map((f) => f.short);
+  const reduced = usePrefersReducedMotion();
+  const rounds = useMemo<ChoiceRound[]>(() => {
+    const steps = card.sequenceData?.steps;
+    const prompts = [
+      'The client is starting a new login. Where does it send the initial request?',
+      'What ticket does the Authentication Service return?',
+      'Where does the client present its TGT?',
+      'What ticket does the Ticket-Granting Service return?',
+      'Where does the client present the service ticket?',
+      'What does the target service do with the ticket?',
+    ];
+    const answers = [
+      ['Send the initial request to the AS', 'Send the initial request to the TGS', 'Send the initial request to the target service'],
+      ['Return a ticket-granting ticket', 'Return a ticket for the target service', 'Return the user’s password'],
+      ['Present the TGT to the TGS', 'Present the TGT to the target service', 'Present the TGT back to the AS'],
+      ['Return a service ticket', 'Return a new TGT', 'Return the target service’s long-term key'],
+      ['Present the service ticket to the target service', 'Present the service ticket to the AS', 'Present the service ticket to the TGS'],
+      ['Validate the ticket and authenticator', 'Send the ticket to the AS for validation', 'Exchange the ticket for a new TGT'],
+    ];
+    return FLOW.map(({ short }, i) => ({
+      prompt: prompts[i],
+      answer: answers[i][0],
+      distractors: answers[i].slice(1),
+      explanation: steps?.[i]?.detail ?? short,
+    }));
   }, [card.sequenceData]);
-  const options = useMemo(
-    () =>
-      FLOW.map((_, i) => {
-        const wrong = shuffle(labels.filter((_, j) => j !== i)).slice(0, 2);
-        return shuffle([labels[i], ...wrong]);
-      }),
-    [labels]
-  );
-  const [i, setI] = useState(0);
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [results, setResults] = useState<boolean[]>([]);
-  const [misses, setMisses] = useState<string[]>([]);
-  const [start] = useState(() => Date.now());
-
-  const pick = (opt: string) => {
-    if (chosen !== null) return;
-    setChosen(opt);
-    const ok = opt === labels[i];
-    const res = [...results, ok];
-    setResults(res);
-    const ms = ok ? misses : [...misses, `Step ${i + 1} is "${labels[i]}"`];
-    setMisses(ms);
-    window.setTimeout(
-      () => {
-        if (i + 1 >= FLOW.length) {
-          onComplete({ correct: res.filter(Boolean).length, total: FLOW.length, hintsUsed: 0, durationMs: Date.now() - start, misses: ms });
-        } else {
-          setI(i + 1);
-          setChosen(null);
-        }
-      },
-      ok ? 900 : 1700
-    );
-  };
 
   return (
-    <div>
-      <GameHeader title="What happens next?" instructions={i === 0 ? 'The user just typed their password. What is the first message?' : 'Given the messages so far, pick the next one.'} round={i} rounds={FLOW.length} results={results} />
-      <div className="mb-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-2 dark:border-slate-800 dark:bg-slate-950/40">
-        <Diagram key={`${i}-${chosen !== null}`} drawn={chosen !== null ? i + 1 : i} animateLast={chosen !== null} highlight={chosen !== null ? i : undefined} />
-      </div>
-      <div className="space-y-2">
-        {options[i].map((o) => {
-          const st = chosen === null ? choiceIdle : o === labels[i] ? choiceRight : o === chosen ? `${choiceWrong} mem-shake` : choiceDim;
-          return (
-            <button key={o} type="button" disabled={chosen !== null} onClick={() => pick(o)} className={`${choiceBtn} ${st}`}>
-              {o}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <ChoiceQuiz
+      title="What happens next?"
+      rounds={rounds}
+      onComplete={onComplete}
+      renderScene={(index, selected) => (
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-2 dark:border-slate-800 dark:bg-slate-950/40">
+          <Diagram
+            key={selected === null ? index : index + 1}
+            drawn={selected === null ? index : index + 1}
+            animateLast={selected !== null && !reduced}
+            highlight={selected !== null ? index : undefined}
+          />
+          <TicketLegend />
+        </div>
+      )}
+    />
   );
 }

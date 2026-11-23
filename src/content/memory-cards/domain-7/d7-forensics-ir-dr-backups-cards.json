@@ -1012,6 +1012,12 @@
     "answerSummary": "Full: copies everything and clears the archive bit; slowest backup, fastest restore. Incremental: copies changes since the last backup of any kind and clears the bit; fastest backup, restore needs the last full plus every incremental. Differential: copies changes since the last full and leaves the bit set; restore needs the last full plus the latest differential.",
     "mnemonic": "Incremental = since the last of anything; Differential = Difference from the full.",
     "examTrapWarning": "If a question asks for the fewest tapes to restore after a crash, full + latest differential (two sets) beats full + all incrementals.",
+    "presentation": {
+      "plugin": {
+        "id": "backup-restore"
+      },
+      "elaborate": "Why can you skip Monday's differential when you restore Wednesday's, while Monday's incremental is still needed?"
+    },
     "matrixData": {
       "headers": [
         "Type",
